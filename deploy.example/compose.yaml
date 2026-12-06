@@ -1,7 +1,8 @@
 # Squad skin sync server for Deadlock Mod Manager.
 # One container: the SQLite database lives in the named volume sync-data (/data).
 # Secrets and the allowed Steam IDs are read from .env next to this file (see .env.example).
-# Build the image first, from the repository root: docker build -f apps/sync-server/Dockerfile -t deadlock-sync .
+# Build the image first, from the repository root: docker build -t deadlock-sync .
+# Or set image: to ghcr.io/deadlock-mod-manager/squads-sync-server:<version> to use a released image.
 services:
   sync:
     image: deadlock-sync

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "bun:test";
 import { createHash } from "node:crypto";
-import { ProviderError } from "@deadlock-mods/common";
+
 import { z } from "zod";
+
 import { createApp } from "./app";
 import { openDatabase } from "./db/database";
+import { ProviderError } from "./errors";
 import { createClientIpResolver } from "./http";
 import { createTokenResolver } from "./routes/auth";
 

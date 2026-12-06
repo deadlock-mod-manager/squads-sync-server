@@ -1,10 +1,11 @@
+import { Hono } from "hono";
+import { html } from "hono/html";
+
 import {
   SYNC_JOIN_CALLBACK_PATH,
   SYNC_LOGIN_CALLBACK_CODE_PARAM,
   SYNC_LOGIN_CALLBACK_SERVER_PARAM,
-} from "@deadlock-mods/shared";
-import { Hono } from "hono";
-import { html } from "hono/html";
+} from "../contract";
 import { INVITE_CODE_PATTERN } from "../secrets";
 import { DESKTOP_URL_SCHEME, page, pageSecurityHeaders } from "./login-page";
 

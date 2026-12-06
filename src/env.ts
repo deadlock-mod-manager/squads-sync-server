@@ -1,6 +1,7 @@
-import { ConfigurationError } from "@deadlock-mods/common";
-import { steamId64Schema } from "@deadlock-mods/shared";
 import { z } from "zod";
+
+import { steamId64Schema } from "./contract";
+import { ConfigurationError } from "./errors";
 
 const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1"]);
 

@@ -1,15 +1,16 @@
 import type { Database } from "bun:sqlite";
-import { ForbiddenError } from "@deadlock-mods/common";
+
+import { type Context, Hono } from "hono";
+
+import { createAttemptLimiter } from "../attempt-limiter";
 import {
   type LookupUsersResponse,
   lookupUsersInputSchema,
   MAX_USER_LOOKUP_IDS,
   USER_LOOKUP_WINDOW_MS,
-} from "@deadlock-mods/shared";
-import { type Context, Hono } from "hono";
-import { createAttemptLimiter } from "../attempt-limiter";
+} from "../contract";
 import { findSquadUsers } from "../db/squads";
-import { RateLimitError } from "../errors";
+import { ForbiddenError, RateLimitError } from "../errors";
 import { type AppEnv, parseJsonBody, rateLimitAddress } from "../http";
 
 const MAX_LOOKUPS = 20;

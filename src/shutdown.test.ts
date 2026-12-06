@@ -1,5 +1,6 @@
 import { Database } from "bun:sqlite";
 import { expect, it } from "bun:test";
+
 import { stopServer } from "./shutdown";
 
 const serveHeldRequests = (db: Database) => {

@@ -1,10 +1,9 @@
 import type { Database } from "bun:sqlite";
-import {
-  ForbiddenError,
-  NotFoundError,
-  UnauthorizedError,
-  ValidationError,
-} from "@deadlock-mods/common";
+
+import { type Context, Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { HTTPException } from "hono/http-exception";
+
 import {
   MAX_LOADOUT_BYTES,
   SYNC_AUTH_STEAM_OPENID,
@@ -12,10 +11,7 @@ import {
   SYNC_ROUTES,
   SYNC_SERVER_APP,
   type SyncServerInfo,
-} from "@deadlock-mods/shared";
-import { type Context, Hono } from "hono";
-import { bodyLimit } from "hono/body-limit";
-import { HTTPException } from "hono/http-exception";
+} from "./contract";
 import { canWrite, tolerateWriteFailure } from "./db/database";
 import {
   belongsToSquad,
@@ -24,9 +20,13 @@ import {
   touchUser,
 } from "./db/squads";
 import {
+  ForbiddenError,
   LimitReachedError,
+  NotFoundError,
   RateLimitError,
+  UnauthorizedError,
   UnsupportedMediaTypeError,
+  ValidationError,
 } from "./errors";
 import type { AppEnv } from "./http";
 import { logger } from "./logger";

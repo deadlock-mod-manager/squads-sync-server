@@ -1,0 +1,13 @@
+{
+  "repository": "deadlock-mod-manager/deadlock-mod-manager",
+  "ref": "feature/squads",
+  "vendoredFromCommit": "294fa9844efb3fa8c9f3da9f293d1ce3d50ea452",
+  "files": {
+    "src/contract/loadout.schemas.ts": "packages/shared/src/schemas/loadout.schemas.ts",
+    "src/contract/squad.schemas.ts": "packages/shared/src/schemas/squad.schemas.ts",
+    "src/contract/sync-login.schemas.ts": "packages/shared/src/schemas/sync-login.schemas.ts"
+  },
+  "excerpts": {
+    "src/contract/profile.schemas.ts": "packages/shared/src/schemas/profile.schemas.ts"
+  }
+}

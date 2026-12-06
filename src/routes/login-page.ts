@@ -1,13 +1,14 @@
+import type { Context, MiddlewareHandler } from "hono";
+import { html } from "hono/html";
+import type { HtmlEscapedString } from "hono/utils/html";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
+
 import {
   SYNC_LOGIN_CALLBACK_CODE_PARAM,
   SYNC_LOGIN_CALLBACK_PATH,
   SYNC_LOGIN_CALLBACK_SERVER_PARAM,
   SYNC_LOGIN_CALLBACK_STATE_PARAM,
-} from "@deadlock-mods/shared";
-import type { Context, MiddlewareHandler } from "hono";
-import { html } from "hono/html";
-import type { HtmlEscapedString } from "hono/utils/html";
-import type { ContentfulStatusCode } from "hono/utils/http-status";
+} from "../contract";
 
 export const DESKTOP_URL_SCHEME = "deadlock-mod-manager://";
 const DESKTOP_CALLBACK_URL = `${DESKTOP_URL_SCHEME}${SYNC_LOGIN_CALLBACK_PATH}`;

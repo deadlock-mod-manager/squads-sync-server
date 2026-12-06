@@ -1,6 +1,7 @@
 import { Database, SQLiteError } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
+
 import { logger } from "../logger";
 
 /** Append-only: a shipped migration never changes, its index + 1 is its version. */

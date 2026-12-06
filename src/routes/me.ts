@@ -1,11 +1,13 @@
 import type { Database } from "bun:sqlite";
+
+import { Hono } from "hono";
+
+import { createAttemptLimiter } from "../attempt-limiter";
 import {
   type OwnProfile,
   updateProfileInputSchema,
   updateStatusInputSchema,
-} from "@deadlock-mods/shared";
-import { Hono } from "hono";
-import { createAttemptLimiter } from "../attempt-limiter";
+} from "../contract";
 import { isDiscoverable, setInGame, updateProfile } from "../db/squads";
 import { RateLimitError } from "../errors";
 import { type AppEnv, parseJsonBody } from "../http";

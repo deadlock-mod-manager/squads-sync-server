@@ -1,5 +1,7 @@
 import type { Database } from "bun:sqlite";
 import { describe, expect, it } from "bun:test";
+
+import { createApp } from "./app";
 import {
   type AddSquadPickInput,
   type CreateFriendInvitationsInput,
@@ -31,8 +33,7 @@ import {
   squadInviteSchema,
   squadSchema,
   squadsResponseSchema,
-} from "@deadlock-mods/shared";
-import { createApp } from "./app";
+} from "./contract";
 import { openDatabase } from "./db/database";
 
 const steamId = (n: number) => `7656119${String(n).padStart(10, "0")}`;

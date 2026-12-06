@@ -1,13 +1,14 @@
 import type { Database } from "bun:sqlite";
 import { timingSafeEqual } from "node:crypto";
-import { ProviderError, UnauthorizedError } from "@deadlock-mods/common";
+
+import { type Context, Hono } from "hono";
+
+import { createAttemptLimiter } from "../attempt-limiter";
 import {
   exchangeLoginInputSchema,
   startLoginInputSchema,
   syncGeneratedTokenSchema,
-} from "@deadlock-mods/shared";
-import { type Context, Hono } from "hono";
-import { createAttemptLimiter } from "../attempt-limiter";
+} from "../contract";
 import {
   attachLoginCode,
   deleteToken,
@@ -19,7 +20,7 @@ import {
   redeemLoginCode,
   touchToken,
 } from "../db/logins";
-import { RateLimitError } from "../errors";
+import { ProviderError, RateLimitError, UnauthorizedError } from "../errors";
 import {
   type AppEnv,
   parseJsonBody,

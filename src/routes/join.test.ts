@@ -1,4 +1,5 @@
 import { expect, it } from "bun:test";
+
 import { createApp } from "../app";
 import { openDatabase } from "../db/database";
 import { generateInviteCode } from "../secrets";

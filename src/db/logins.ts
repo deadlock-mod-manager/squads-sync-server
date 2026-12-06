@@ -1,4 +1,5 @@
 import type { Database } from "bun:sqlite";
+
 import { tolerateWriteFailure } from "./database";
 
 const MINUTE_MS = 60 * 1000;

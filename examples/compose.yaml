@@ -4,8 +4,8 @@ name: deadlock-sync
 services:
   sync:
     build:
-      context: ../../..
-      dockerfile: apps/sync-server/Dockerfile
+      context: ..
+      dockerfile: Dockerfile
     image: deadlock-sync
     restart: unless-stopped
     environment:

@@ -1,9 +1,5 @@
 import type { Database } from "bun:sqlite";
-import {
-  ForbiddenError,
-  NotFoundError,
-  ValidationError,
-} from "@deadlock-mods/common";
+
 import {
   type AddSquadPickInput,
   FRIEND_INVITATION_EXPIRY_HOURS,
@@ -21,8 +17,13 @@ import {
   type UpdateProfileInput,
   type UpdateSquadPickInput,
   type UpdateStatusInput,
-} from "@deadlock-mods/shared";
-import { LimitReachedError } from "../errors";
+} from "../contract";
+import {
+  ForbiddenError,
+  LimitReachedError,
+  NotFoundError,
+  ValidationError,
+} from "../errors";
 import { type LoadoutRow, toOwnLoadout } from "./loadouts";
 
 interface SquadRow {

@@ -1,9 +1,10 @@
 import { isIPv6 } from "node:net";
-import { ValidationError } from "@deadlock-mods/common";
+
 import type { Context, Next } from "hono";
 import { getConnInfo } from "hono/bun";
 import { z } from "zod";
-import { UnsupportedMediaTypeError } from "./errors";
+
+import { UnsupportedMediaTypeError, ValidationError } from "./errors";
 
 export interface AppEnv {
   Variables: { steamId: string };

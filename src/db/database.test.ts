@@ -3,6 +3,7 @@ import { afterEach, expect, it } from "bun:test";
 import { mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import { migrate, openDatabase } from "./database";
 
 const dir = join(tmpdir(), `sync-server-${crypto.randomUUID()}`);

@@ -1,15 +1,16 @@
 import type { Database } from "bun:sqlite";
-import { NotFoundError } from "@deadlock-mods/common";
-import { publishLoadoutInputSchema } from "@deadlock-mods/shared";
+
 import { Hono } from "hono";
+
 import { createAttemptLimiter } from "../attempt-limiter";
+import { publishLoadoutInputSchema } from "../contract";
 import {
   findLoadout,
   ownLoadout,
   publishLoadout,
   toOwnLoadout,
 } from "../db/loadouts";
-import { RateLimitError } from "../errors";
+import { NotFoundError, RateLimitError } from "../errors";
 import { type AppEnv, parseJsonBody } from "../http";
 
 /** The manager publishes at most every 5 seconds while skins change, retrying a failure a few times. */
