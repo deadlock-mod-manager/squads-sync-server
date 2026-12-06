@@ -1,8 +1,19 @@
-# Deadlock Mod Manager sync server
+# Squads sync server
 
-The sync server powers the squad skin sync feature of Deadlock Mod Manager. Friends join a squad, share the skins they have on, and see which friends are online or in game. Anyone can host one.
+A self-hostable server for the Squads feature of [Deadlock Mod Manager](https://github.com/deadlock-mod-manager/deadlock-mod-manager). Friends join a squad, share the skins they have on, and see which friends are online or in game. Anyone can host one.
 
 It is a single container with a single SQLite file. It stores catalog mod ids, the download file names a player picked and the paths of the VPKs they ticked inside those archives. It never receives or stores mod files.
+
+Deadlock Mod Manager can also run Squads on a player's DMM account, with no server to host. This server is for groups that want to keep their squad data on a machine they control.
+
+## Features
+
+- Steam sign-in through OpenID. No passwords, no Steam credentials.
+- Squads with invite links, owner invitations to Steam accounts, squad picks (recommended mods) and per-squad sharing.
+- Shared loadouts: each member's active skins as catalog references, so friends download the same mods from the catalog.
+- Online, in-game and hero status, main heroes, and opt-in discovery by Steam friends.
+- Three access modes, from a private allow-list to an open server.
+- One Bun process and one SQLite file, with a health check that reports a database that stops taking writes.
 
 ## Requirements
 
@@ -13,29 +24,48 @@ It is a single container with a single SQLite file. It stores catalog mod ids, t
 
 ## Quick start
 
-From the repository root, with a domain that already points to the machine and ports 80 and 443 open:
+With a domain that already points to the machine and ports 80 and 443 open:
 
 ```sh
-cd apps/sync-server/examples
+git clone https://github.com/deadlock-mod-manager/squads-sync-server.git
+cd squads-sync-server/examples
 cp .env.example .env
 # Edit .env: SYNC_DOMAIN, PUBLIC_URL, ACCESS_MODE, ALLOWED_STEAM_IDS, TRUSTED_PROXY
 docker compose up -d --build
 ```
 
-This builds the image from `apps/sync-server/Dockerfile` and starts the server behind Caddy, which obtains the HTTPS certificate itself. Check it:
+This builds the image from the `Dockerfile` at the repository root and starts the server behind Caddy, which obtains the HTTPS certificate itself. Check it:
 
 ```sh
 curl https://sync.example.com/health
 curl https://sync.example.com/info
 ```
 
-To build the image on its own, run this from the repository root:
+### Docker without Compose
+
+Tagged releases publish an image for `linux/amd64` and `linux/arm64` to `ghcr.io/deadlock-mod-manager/squads-sync-server`. To build it yourself instead, run `docker build -t deadlock-sync .` from the repository root.
 
 ```sh
-docker build -f apps/sync-server/Dockerfile -t deadlock-sync .
+docker run -d --name sync --restart unless-stopped \
+  -p 127.0.0.1:3010:3010 \
+  -e PUBLIC_URL=https://sync.example.com \
+  -e ACCESS_MODE=strict \
+  -e ALLOWED_STEAM_IDS=76561190000000001 \
+  -e TRUSTED_PROXY=true \
+  -v sync-data:/data \
+  ghcr.io/deadlock-mod-manager/squads-sync-server:latest
 ```
 
-The container listens on port 3010 and keeps its data in the `/data` volume.
+The container listens on port 3010 and keeps its data in the `/data` volume. Put a reverse proxy with HTTPS in front of it (see [HTTPS and reverse proxy](#https-and-reverse-proxy)).
+
+### Run without Docker
+
+Install [Bun](https://bun.sh) 1.4.4 or later, then:
+
+```sh
+bun install --production
+PUBLIC_URL=http://localhost:3010 bun run start
+```
 
 ## Configuration
 
@@ -116,7 +146,7 @@ Authenticated with `Authorization: Bearer <token>`:
 - `/v1/loadout`: read and publish your own active skins.
 - `POST /v1/users/lookup`: which of up to 100 given Steam IDs use the server and are discoverable. Only accounts fully admitted by the access mode may call it, and it is rate limited per account and per client address.
 
-The paths and the `/info` schema are shared with the app in `packages/shared` (`SYNC_ROUTES`, `syncServerInfoSchema`). Another backend, such as one run by Deadlock Mod Manager, can serve the same routes and name its sign-in method in the `auth` field of `/info`.
+The paths, the request and response schemas and the `/info` schema are the app's contract. They live in the Deadlock Mod Manager monorepo under `packages/shared/src/schemas/` and are vendored here; see [The shared contract](#the-shared-contract). Deadlock Mod Manager's own backend serves the same routes and names its sign-in method in the `auth` field of `/info`.
 
 ## Data and backups
 
@@ -135,9 +165,11 @@ Pull the new source, rebuild the image and recreate the container:
 
 ```sh
 git pull
-cd apps/sync-server/examples
+cd examples
 docker compose up -d --build
 ```
+
+With a released image, change the tag and run `docker compose pull && docker compose up -d`. Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
 Database migrations run at startup and are never rewritten. The volume is kept. Back up first.
 
@@ -153,14 +185,35 @@ Database migrations run at startup and are never rewritten. The volume is kept. 
 - `discoverable` is off for a new account. Each player can switch it on or off in the app's Squads settings.
 - Use `ACCESS_MODE=strict` for a private group.
 
-## Connect the manager
+## How Deadlock Mod Manager connects
 
-The app side ships separately, behind an experimental switch.
+Squads is experimental in the app. Turn on **Squads** under **Settings → Experimental** first.
 
 1. In Deadlock Mod Manager, open **Squads**.
-2. Paste an invite link (`https://sync.example.com/join/<code>`) or the server address (`https://sync.example.com`) and click **Continue**.
-3. Sign in with Steam in the browser, then come back to the app.
-4. Create a squad and send the invite link to your friends.
+2. Paste an invite link (`https://sync.example.com/join/<code>`) or the server address (`https://sync.example.com`) and choose **Continue**.
+3. The app calls `GET /info` and offers sign-in only when the server answers with `app: "deadlock-mod-manager-sync"` and the protocol version it speaks.
+4. The app shows what the operator can see, then opens Steam sign-in in the browser. Steam sends the browser back to `PUBLIC_URL`, the server hands the app a one-time code through a `deadlock-mod-manager://` link, and the app exchanges it at `POST /auth/login/exchange` for a session token.
+5. From then on the app sends `Authorization: Bearer <token>` to the `/v1/*` routes. It publishes the player's loadout, status and mains, and reads their squads and the members' loadouts. Friends' skins are downloaded from the mod catalog on each player's PC, never from this server.
+6. Create a squad and send the invite link to your friends. Opening `/join/<code>` in a browser offers to open the app.
+
+**Use another server** in the app's Squads settings removes the player's shared skins, status and mains from the server and signs them out.
+
+## Privacy: what the operator sees
+
+Once a player signs in, the operator of a sync server can see:
+
+- their Steam ID and their name in squads (it starts as their Steam profile name, and they can change it),
+- their active skins while they share them: catalog mod ids, the download file names they picked and the VPK paths they ticked inside those archives,
+- their main heroes and their priority,
+- when their app last talked to the server, and whether they are in game, in which game phase and on which hero if they show it,
+- the squads they belong to and who is in them,
+- the squad picks they suggest and which ones they use,
+- the Steam IDs of friends they invite, and
+- whether their Steam friends can see that they use Squads (`discoverable`, off for a new account).
+
+The operator never receives mod files, paths on the player's disk or Steam credentials. Members of a squad see each other's names and mains, their online and in-game status unless a member turns off sharing in that squad, and active skins while they are shared. In the app, **Advanced → Account & server** lists what the current server knows about the player.
+
+The server writes one JSON line per event to stdout and stderr, without request paths, invite codes or tokens. Keep your reverse proxy from logging them too (see [HTTPS and reverse proxy](#https-and-reverse-proxy)).
 
 ## Troubleshooting
 
@@ -174,3 +227,29 @@ The app side ships separately, behind an experimental switch.
 ## More
 
 [`deploy.example/`](deploy.example) shows a Docker Compose file and an nginx site config for a machine that already runs nginx.
+
+## Development
+
+```sh
+bun install
+bun test              # unit and HTTP tests, no network
+bun run check-types
+bun run lint
+bun run format
+PUBLIC_URL=http://localhost:3010 bun run dev
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and commit convention.
+
+### The shared contract
+
+The desktop app, Deadlock Mod Manager's own Squads backend and this server speak one contract: the route paths, the request and response schemas, the limits and the protocol version. Its source of truth is the monorepo, in `packages/shared/src/schemas/{squad,loadout,sync-login}.schemas.ts`.
+
+`src/contract/` holds verbatim copies of those files. [`src/contract/upstream.json`](src/contract/upstream.json) names the monorepo ref they track and the commit they were copied from. `profile.schemas.ts` is an excerpt with the one schema `loadout.schemas.ts` imports.
+
+- `bun run check:contract` fetches the upstream files and fails when a copy differs. The [Contract workflow](.github/workflows/contract.yml) runs it every Monday, on pull requests that touch the contract, and on demand against any monorepo ref.
+- Do not edit the copies here. Change the contract in the monorepo first, then copy the files, update `vendoredFromCommit`, and run the tests. If old apps can no longer talk to a new server, `SYNC_PROTOCOL_VERSION` goes up in the monorepo.
+
+## License
+
+[GPL-3.0](LICENSE), the same license as Deadlock Mod Manager.

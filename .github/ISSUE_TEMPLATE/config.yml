@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/deadlock-mod-manager/squads-sync-server/security/advisories/new
+    about: Report vulnerabilities privately, never in a public issue.
+  - name: Problem with the Deadlock Mod Manager app
+    url: https://github.com/deadlock-mod-manager/deadlock-mod-manager/issues/new/choose
+    about: Bugs in the app itself, or in Squads on a DMM account, go to the main project.
+  - name: Help and support
+    url: https://deadlockmods.app/discord
+    about: Ask setup and hosting questions on Discord.

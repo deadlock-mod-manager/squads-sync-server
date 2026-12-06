@@ -1,0 +1,83 @@
+name: Bug report
+description: Report broken behavior, a crash, or a regression in the sync server.
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep the report to one problem. Remove tokens, invite codes and Steam IDs you do not want to share from logs before you paste them.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: I read the Troubleshooting section of the README.
+          required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Server version
+      description: Image tag or commit SHA.
+      placeholder: 0.1.0 / 1a2b3c4
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: Deadlock Mod Manager version
+      description: Shown under About in the app.
+      placeholder: 1.2.3
+
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Deployment
+      options:
+        - examples/compose.yaml (Caddy)
+        - deploy.example (nginx)
+        - Docker with another reverse proxy
+        - Bun without Docker
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: access-mode
+    attributes:
+      label: ACCESS_MODE
+      options:
+        - strict
+        - closed
+        - open
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server logs
+      description: Output of `docker compose logs sync` around the problem.
+      render: text
