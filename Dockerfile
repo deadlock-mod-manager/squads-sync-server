@@ -1,11 +1,11 @@
-FROM oven/bun:1.4.4 AS deps
+FROM oven/bun:1.4.5 AS deps
 
 WORKDIR /usr/src/app
 
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --production --ignore-scripts
 
-FROM oven/bun:1.4.4-slim AS runtime
+FROM oven/bun:1.4.5-slim AS runtime
 
 RUN groupadd -r appuser && useradd -r -g appuser appuser && \
     mkdir -p /data /usr/src/app && \
