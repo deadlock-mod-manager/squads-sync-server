@@ -13,7 +13,7 @@ const manifestSchema = z.object({
 const manifest = manifestSchema.parse(
   JSON.parse(readFileSync("src/contract/upstream.json", "utf8")),
 );
-const ref = process.env.CONTRACT_REF ?? manifest.ref;
+const ref = process.env.CONTRACT_REF || manifest.ref;
 
 const fetchUpstream = async (path: string): Promise<string> => {
   const url = `https://raw.githubusercontent.com/${manifest.repository}/${ref}/${path}`;
