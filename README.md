@@ -247,7 +247,7 @@ The desktop app, Deadlock Mod Manager's own Squads backend and this server speak
 
 `src/contract/` holds verbatim copies of those files. [`src/contract/upstream.json`](src/contract/upstream.json) names the monorepo ref they track and the commit they were copied from. `profile.schemas.ts` is an excerpt with the one schema `loadout.schemas.ts` imports.
 
-- `bun run check:contract` fetches the upstream files and fails when a copy differs. The [Contract workflow](.github/workflows/contract.yml) runs it every Monday, on pull requests that touch the contract, and on demand against any monorepo ref.
+- `bun run check:contract` fetches the upstream files and fails when a copy differs. The [Contract workflow](.github/workflows/contract.yml) runs it every day at 06:00 UTC, on pull requests that touch the contract, and on demand against any monorepo ref.
 - Do not edit the copies here. Change the contract in the monorepo first, then copy the files, update `vendoredFromCommit`, and run the tests. If old apps can no longer talk to a new server, `SYNC_PROTOCOL_VERSION` goes up in the monorepo.
 
 ## License
